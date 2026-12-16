@@ -1,0 +1,28 @@
+{
+  "targets": [
+    {
+      "name": "checkout-api",
+      "url": "http://localhost:4020/services/checkout-api/health",
+      "intervalSeconds": 30,
+      "timeoutMs": 2000
+    },
+    {
+      "name": "inventory-api",
+      "url": "localhost:4020/services/inventory-api/health",
+      "intervalSeconds": "60",
+      "timeoutMs": 5000
+    },
+    {
+      "name": "payments-api",
+      "url": "https://payments.internal.example/health",
+      "intervalSeconds": 5,
+      "timeoutMs": 5000
+    },
+    {
+      "name": "checkout-api",
+      "url": "http://localhost:4020/services/checkout-api/health",
+      "intervalSeconds": 30,
+      "timeoutMs": 0
+    }
+  ]
+}

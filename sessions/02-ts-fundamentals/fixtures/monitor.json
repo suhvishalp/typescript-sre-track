@@ -1,0 +1,23 @@
+{
+  "targets": [
+    {
+      "name": "checkout-api",
+      "url": "http://localhost:4020/services/checkout-api/health",
+      "intervalSeconds": 30,
+      "timeoutMs": 2000,
+      "owner": "team-cart"
+    },
+    {
+      "name": "inventory-api",
+      "url": "http://localhost:4020/services/inventory-api/health",
+      "intervalSeconds": 60,
+      "timeoutMs": 5000
+    },
+    {
+      "name": "payments-api",
+      "url": "https://payments.internal.example/health",
+      "intervalSeconds": 15,
+      "timeoutMs": 1000
+    }
+  ]
+}

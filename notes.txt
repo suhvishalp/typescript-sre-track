@@ -1,0 +1,126 @@
+
+Languages                   libraries                               frameworks
+----------                  --------------                          ----------------
+Python                      numpi, pandas, tensorflow, etc.         Django, fastAPI
+
+
+Java                        java.utils, jakson                      Spring Framework 
+
+Javascript / 
+typescript                                                          Angular 
+
+C#
+==================          =================                       ====================                                         
+Programming capabilities    simplifies the tasks                    standardize the process of developing the applications 
+
+
+
+JavaScript 
+--------------------
+    - 1995 - introduced
+    - 1997  - was standardized by ECMA (ECMASCript standardization)
+            - since 1997, ECMA keeps publishing "standards" / "specifications" which should be 
+                implemented by the browsers 
+
+    - 1997  - ES1 
+    - 1998  - ES2 
+    - 1999  - ES3
+    - 2005  - ES5
+    - 2015  - ES6 - modernized javascript 
+        - (introduced several new features in javascript)
+        - the browsers who implements the ES6 specifications, called it modern javascript 
+        - arrow functions 
+        - module system 
+        - object destructuring assignment
+        - promise
+        - async, await
+        - classes and objects  
+        - let, const keywords 
+        - default parameters 
+        - spread and rest syntax
+        - Map and Set 
+        - iterators and generators 
+
+    - 2016  - ES7 
+    - 2017  - ES8 
+    - 
+    - 2024  - ECMAScript 2024
+
+
+    - Javascript code is executed in the browser (2009)
+        - every browser has a javascript engine 
+            - chrome    - v8 
+            - edge      - chakra 
+            - mozilla   - spider monkey 
+            - opera     - ?
+
+    - after node is introduced in 2008, javascript code can be executed outside the browser as well  
+
+    - Node 
+        - provides a runtime for javascript code, outside the browser 
+
+Javascript tools 
+----------------------
+    - preprocessors / compiler / transpiler 
+        - compiler 
+            - typescript compiler translates the source code from one language (TS) to another (JS)
+            - tsc (typesript compiler)
+
+        - transpiler 
+            - transform code into another high level language or version
+            - Modern Javascript > legacy javascript  
+            - Babel 
+            - SWC 
+            - ESBuild 
+
+        - preprocessors
+            - processes the source code 
+
+    - Module Bundlers 
+        - take multiple source files and their dependencies, bundle them together into one single file i.e. bundles 
+        - Webpack 
+        - Rollup
+        - ESBulid 
+        - Parcel 
+    
+    - Optimization / Minification
+        - reduce the size of file 
+        - Terser
+        - ESBuild 
+    
+    - Build Tools 
+        - Vite      - provides dev server and build pipelines 
+        - Nx        - build orchestration 
+        - Gulp      - automatic file processing tasks 
+        -  
+
+Problems with Javascript 
+--------------------------
+    - js is dynamically typed language 
+
+            var a = 10;                      a = 10
+            a = "welcome"
+                                             
+    function arithAdd(a, b){
+
+    }
+
+    arithAdd();     //valid
+
+
+TypeScript 
+----------------------
+    - superset of javascript 
+    - introduced by microsoft 
+    - offers features like type safety, static typing, compile time type checking, and some additional language features 
+
+        var a:number = 10;
+        var b:number = 20;
+        var x = 30;             //type inference, automatically associate a type number to var x; 
+
+        x = 'welcome'   //shows compile error 
+
+        function arithAdd(a :number, b: number){
+
+        }
+
