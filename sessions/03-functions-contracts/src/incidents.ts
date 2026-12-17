@@ -1,8 +1,5 @@
 /**
- * Session 03 · Lab 3 — type-safe incident functions
- *
- * Task 2: TODO 2a, 2b, 2c. Task 3: TODO 3a, 3b.
- * Every function compiles already, but returns the wrong thing. Replace each stub.
+ * Session 03 · Lab 3 — type-safe incident functions  (trainer's finished version)
  */
 import {
   type Clock,
@@ -19,74 +16,87 @@ export interface FormatOptions {
   maxTitle?: number;
 }
 
-// TODO 2a — open a new incident.
-//   - make `clock` optional by giving it the default value `systemClock`
-//   - severity defaults to 'minor', tags default to [] (use ??)
-//   - status is 'open'; openedAt and updatedAt are both the time from ONE call to clock()
-//   - don't set `assignee` at all
+// TODO 2a (done) — defaults: severity 'minor', tags [], clock systemClock.
 export function openIncident(
   id: string,
   input: NewIncident,
-  clock: Clock,
+  clock: Clock = systemClock,
 ): Incident {
-  void clock;
+  const now = clock();
   return {
     id,
     service: input.service,
     title: input.title,
-    severity: 'critical',
+    severity: input.severity ?? 'minor',
     status: 'open',
-    openedAt: '',
-    updatedAt: '',
-    assignee: undefined,
-    tags: [],
+    openedAt: now,
+    updatedAt: now,
+    tags: input.tags ?? [],
   };
 }
 
-// TODO 2b — return a NEW incident with `assignee` set and `updatedAt` = clock().
-//   Never change the incident passed in. Spread it: { ...incident, … }
+// TODO 2b (done) — return a NEW incident; never change the one passed in.
 export function assign(
   incident: Incident,
   assignee: string,
   clock: Clock = systemClock,
 ): Incident {
-  void assignee;
-  void clock;
-  return incident;
+  return { ...incident, assignee, updatedAt: clock() };
 }
 
-// TODO 2c — add any number of tags (that's what `...tags` collects), skipping duplicates.
-//   Keep the existing order and append new tags at the end. Return a new incident.
-//   Hint: [...new Set([...incident.tags, ...tags])]
+// TODO 2c (done) — a rest parameter: any number of tags, no duplicates.
 export function addTags(incident: Incident, ...tags: string[]): Incident {
-  void tags;
-  return incident;
+  return { ...incident, tags: [...new Set([...incident.tags, ...tags])] };
 }
 
-// TODO 3a — one line of text per incident:
-//   INC-1001 [major] checkout-api: <title> (open, unassigned)
-//   INC-1001 [major] checkout-api: <title> (open, @dana) #p95 #deploy     ← with showTags: true
-//   - destructure the options with defaults: { showTags = false, maxTitle = 40 }
-//   - a title longer than maxTitle is cut to maxTitle - 1 characters, trailing spaces trimmed, then '…'
-//   - tags are only added when showTags is true and there is at least one tag
+// TODO 3a (done) — destructure the options object with defaults.
 export function formatIncident(
   incident: Incident,
-  options: FormatOptions = {},
+  { showTags = false, maxTitle = 40 }: FormatOptions = {},
 ): string {
-  void options;
-  return incident.title;
+  const title =
+    incident.title.length > maxTitle
+      ? `${incident.title.slice(0, maxTitle - 1).trimEnd()}…`
+      : incident.title;
+  const owner =
+    incident.assignee === undefined ? 'unassigned' : `@${incident.assignee}`;
+  const tags =
+    showTags && incident.tags.length > 0
+      ? ` ${incident.tags.map((tag) => `#${tag}`).join(' ')}`
+      : '';
+  return `${incident.id} [${incident.severity}] ${incident.service}: ${title} (${incident.status}, ${owner})${tags}`;
 }
 
-// TODO 3b — parse durations such as '250ms', '30s', '5m', '2h' into milliseconds.
-//   1. Add two overload signatures ABOVE this implementation:
-//        parseDuration(text: string): number
-//        parseDuration(texts: readonly string[]): number[]
-//   2. Implement: a list → map each item through parseDuration; a string → match
-//      /^(\d+)(ms|s|m|h)$/ and multiply. Anything else throws
-//      new Error(`invalid duration: "${input}" (use a number and a unit: 250ms, 30s, 5m, 2h)`)
+/** Milliseconds in one unit. */
+function unitMs(unit: string | undefined): number {
+  switch (unit) {
+    case 'ms':
+      return 1;
+    case 's':
+      return 1_000;
+    case 'm':
+      return 60_000;
+    case 'h':
+      return 3_600_000;
+    default:
+      throw new Error(`unknown unit: ${unit}`);
+  }
+}
+
+// TODO 3b (done) — overloads: one duration in, one number out; a list in, a list out.
+export function parseDuration(text: string): number;
+export function parseDuration(texts: readonly string[]): number[];
 export function parseDuration(
   input: string | readonly string[],
 ): number | number[] {
-  void input;
-  return 0;
+  if (typeof input !== 'string') {
+    return input.map((text) => parseDuration(text));
+  }
+  const match = /^(\d+)(ms|s|m|h)$/.exec(input.trim());
+  if (match === null) {
+    throw new Error(
+      `invalid duration: "${input}" (use a number and a unit: 250ms, 30s, 5m, 2h)`,
+    );
+  }
+  return Number(match[1]) * unitMs(match[2]);
 }

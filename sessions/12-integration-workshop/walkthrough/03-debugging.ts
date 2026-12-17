@@ -1,5 +1,5 @@
 /**
- * Session 12 · Code-along 3 — Diagnostics: stack traces, breakpoints, source maps
+ * Session 12 · Code-along 3 — Diagnostics: stack traces, breakpoints, source maps  (trainer's finished version)
  *
  * Run it:    npm run lab -- 12 walk 3            (the starter crashes: that's the point)
  * Debug it:  open this file → Run and Debug (Ctrl+Shift+D, Cmd+Shift+D on Mac)
@@ -29,11 +29,12 @@ type AlertEvent = z.infer<typeof AlertEvent>;
 export const AlertEventList = z.array(AlertEvent);
 
 // Last night's alerts, exported from the alerting system. Outside data.
+// STEP 3.5 (done) — the fourth alert said "Critical"; the schema found it, and the data was fixed.
 const ALERTS_JSON = `[
   { "kind": "fired",    "service": "checkout-api",  "severity": "major" },
   { "kind": "fired",    "service": "payments-api",  "severity": "minor" },
   { "kind": "resolved", "service": "checkout-api",  "durationMin": 12 },
-  { "kind": "fired",    "service": "payments-api",  "severity": "Critical" },
+  { "kind": "fired",    "service": "payments-api",  "severity": "critical" },
   { "kind": "fired",    "service": "inventory-api", "severity": "minor" },
   { "kind": "resolved", "service": "payments-api",  "durationMin": 47 },
   { "kind": "fired",    "service": "checkout-api",  "severity": "critical" }
@@ -68,10 +69,8 @@ function formatScore(service: ServiceName, score: number): string {
   return `3 ${service.padEnd(14)} noise ${score}`;
 }
 
-// STEP 3.5 — the boundary. `as` tells the checker "trust me"; nothing checks the data.
-//            Replace the cast with:  const events = AlertEventList.parse(JSON.parse(ALERTS_JSON));
-//            Run again, read the error, then fix the data in ALERTS_JSON.
-const events = JSON.parse(ALERTS_JSON) as AlertEvent[];
+// STEP 3.5 (done) — validate at the boundary instead of casting.
+const events = AlertEventList.parse(JSON.parse(ALERTS_JSON));
 const scores = noiseScores(events);
 for (const service of SERVICES) {
   console.log(formatScore(service, scores[service]));

@@ -1,32 +1,27 @@
 // "Adapters": concrete classes that implement the ports in ports.ts.
-// TODO 1a — add IncidentRepository to this import.
-import type { Clock, Notifier } from './ports.js';
+import type { Clock, IncidentRepository, Notifier } from './ports.js';
 import type { Incident } from './types.js';
 
-// TODO 1 — turn this stub into a real in-memory repository. Read the IncidentRepository
-// interface in ports.ts first: this class must provide exactly those four methods.
-//   a. declare that the class `implements IncidentRepository`
-//   b. keep the incidents in a `private readonly` Map<string, Incident>, and the last id handed
-//      out in a `private` counter that starts at 1000 (see `lastId` in legacy-workflow.ts)
-//   c. nextId():   add 1 to the counter and return `INC-${counter}`  → 'INC-1001', 'INC-1002', ...
-//      findById(): the stored incident, or undefined
-//      save():     store the incident under its id (saving the same id again replaces it)
-//      list():     every stored incident, in the order first saved (a Map keeps that order)
-export class InMemoryIncidentRepository {
+// TODO 1 (done) — an in-memory repository. Storage is a private detail of this class.
+export class InMemoryIncidentRepository implements IncidentRepository {
+  private readonly incidents = new Map<string, Incident>();
+  private lastId = 1000;
+
   nextId(): string {
-    throw new Error('TODO 1: nextId');
+    this.lastId += 1;
+    return `INC-${this.lastId}`;
   }
 
   findById(id: string): Incident | undefined {
-    throw new Error(`TODO 1: findById ${id}`);
+    return this.incidents.get(id);
   }
 
   list(): readonly Incident[] {
-    throw new Error('TODO 1: list');
+    return [...this.incidents.values()];
   }
 
   save(incident: Incident): void {
-    throw new Error(`TODO 1: save ${incident.id}`);
+    this.incidents.set(incident.id, incident);
   }
 }
 

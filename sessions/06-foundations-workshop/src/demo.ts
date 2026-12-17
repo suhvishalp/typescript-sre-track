@@ -1,16 +1,9 @@
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-nocheck
 /**
- * Session 06 · Mini challenge — the capacity report
+ * Session 06 · Mini challenge — the capacity report  (trainer's finished version)
  *
  * Run it:    npm run lab -- 06 demo
  * Build it:  npx tsc -p sessions/06-foundations-workshop/workspace
  *            node sessions/06-foundations-workshop/workspace/dist/demo.js
- *
- * TODO 5 — submit a working build. A teammate wrote this report with the checker switched off
- * (the two lines at the top). tsx runs it anyway. Delete those two lines, then fix the three
- * compile errors with narrowing (no `as`, no `!`), until the build prints nothing and the
- * built demo prints the report.
  */
 import {
   type Availability,
@@ -81,8 +74,14 @@ const disks: readonly Disk[] = [
 ];
 
 function formatAvailability(result: Availability): string {
-  if (result.kind === 'invalid') return `invalid (${result.reason})`;
-  return `${result.percent.toFixed(3)}%`;
+  switch (result.kind) {
+    case 'measured':
+      return `${result.percent.toFixed(3)}%`;
+    case 'no-traffic':
+      return 'no traffic';
+    case 'invalid':
+      return `invalid (${result.reason})`;
+  }
 }
 
 function formatBurn(result: BurnRate): string {
@@ -91,6 +90,8 @@ function formatBurn(result: BurnRate): string {
   switch (result.alert) {
     case 'page':
       return `${result.rate.toFixed(1)}x PAGE`;
+    case 'ticket':
+      return `${result.rate.toFixed(1)}x ticket`;
     case 'none':
       return `${result.rate.toFixed(1)}x ok`;
     default: {
@@ -117,6 +118,6 @@ for (const disk of disks) {
   const days = daysUntilFull(disk.sizeGb, disk.samples);
   console.log(
     `disk ${disk.name.padEnd(14)}`,
-    `full in ${days.toFixed(1)} days`,
+    days === null ? 'not growing' : `full in ${days.toFixed(1)} days`,
   );
 }

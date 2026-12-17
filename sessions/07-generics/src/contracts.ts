@@ -1,19 +1,16 @@
 /**
- * Session 07 · Lab 6 — Contracts: Result, Page, ListQuery and Repository
+ * Session 07 · Lab 6 — Contracts: Result, Page, ListQuery and Repository  (trainer's finished version)
  *
  * These types describe a store for ANY kind of record that has a string id:
  * incidents today, runbooks or on-call shifts tomorrow, with no copy-paste.
- *
- * The shapes are already here, because the tests and the demo use them.
- * Task 1 is to make the compiler ENFORCE them: TODO 1a–1d.
  */
 
 // ---------------------------------------------------------------------------
 // Result: success with a value, or failure with an error. No exceptions.
 // ---------------------------------------------------------------------------
 
-// TODO 1a: give E a default of Error, so that Result<number> means Result<number, Error>.
-export type Result<T, E> =
+// TODO 1a (done): E defaults to Error, so Result<number> means Result<number, Error>.
+export type Result<T, E = Error> =
   | { readonly ok: true; readonly value: T }
   | { readonly ok: false; readonly error: E };
 
@@ -55,8 +52,8 @@ export type RepoError =
 /** How to list: filter, then sort, then cut out one page. Every field is optional. */
 export interface ListQuery<T> {
   filter?: (item: T) => boolean;
-  // TODO 1c: accept only property names of T, not any string.
-  sortBy?: string;
+  // TODO 1c (done): only property names of T are accepted.
+  sortBy?: keyof T;
   order?: 'asc' | 'desc';
   page?: number;
   pageSize?: number;
@@ -66,8 +63,8 @@ export interface ListQuery<T> {
 // The repository contract
 // ---------------------------------------------------------------------------
 
-// TODO 1b: only types with a string id may be stored. Constrain T to Entity.
-export interface Repository<T> {
+// TODO 1b (done): only types with a string id can be stored.
+export interface Repository<T extends Entity> {
   /** The item with this id, or a not-found error. */
   get(id: string): Result<T, RepoError>;
   /** One page of items, or an invalid-query error. */
@@ -82,15 +79,11 @@ export interface Repository<T> {
 // A key-safe filter
 // ---------------------------------------------------------------------------
 
-// TODO 1d: add a second type parameter K that must be a key of T; type `key` as K and
-//          `value` as the type of that property (T[K]). Then return a function that
-//          keeps an item when item[key] === value.
+// TODO 1d (done): K must be a key of T, and value must have that property's type.
 /** A filter that keeps items whose property `key` equals `value`. */
-export function whereEquals<T>(
-  key: keyof T,
-  value: unknown,
+export function whereEquals<T, K extends keyof T>(
+  key: K,
+  value: T[K],
 ): (item: T) => boolean {
-  void key;
-  void value;
-  return () => true;
+  return (item) => item[key] === value;
 }

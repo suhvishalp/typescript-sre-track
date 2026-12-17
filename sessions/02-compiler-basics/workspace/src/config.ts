@@ -7,7 +7,7 @@ export interface Thresholds {
 
 /** Stop with a clear message. Never returns: it always throws. */
 export function fail(message: string): never {
-  console.error(`error: ${message}`);
+  throw new Error(message);
 }
 
 /** Read one numeric field from parsed JSON, or fail with a message that names the field. */
@@ -24,11 +24,15 @@ export function numberField(data: unknown, key: string): number {
 }
 
 export function parseThresholds(text: string): Thresholds {
-  let data;
+  let data: unknown;
   try {
     data = JSON.parse(text);
   } catch (error) {
-    fail(`thresholds: invalid JSON (${error.message})`);
+    const reason = error instanceof Error ? error.message : String(error);
+    fail(`thresholds: invalid JSON (${reason})`);
   }
-  return { p95Ms: data.p95Ms, maxErrorRate: data.maxErrorRate };
+  return {
+    p95Ms: numberField(data, 'p95Ms'),
+    maxErrorRate: numberField(data, 'maxErrorRate'),
+  };
 }

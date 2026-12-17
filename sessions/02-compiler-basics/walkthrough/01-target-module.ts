@@ -1,5 +1,5 @@
 /**
- * Session 02 · Code-along 1 — What target and module change in the emitted JavaScript
+ * Session 02 · Code-along 1 — What target and module change in the emitted JavaScript  (trainer's finished version)
  *
  * Run it:    npm run lab -- 02 walk 1
  * Check it:  npm run typecheck
@@ -22,17 +22,13 @@ export function sloFor(service: string, overrides?: Record<string, number>): num
 `;
 
 // STEP 1.1 — this repo's settings: modern JavaScript, ES modules. Only the types disappear.
-// TODO: showEmit('1.1 this repo', source, { target: 'es2022', module: 'nodenext' });
+showEmit('1.1 this repo', source, { target: 'es2022', module: 'nodenext' });
 
 // STEP 1.2 — an older target: ?. and ?? did not exist in ES2017, so tsc rewrites them.
-// TODO: showEmit('1.2 older target', source, { target: 'es2017', module: 'nodenext' });
+showEmit('1.2 older target', source, { target: 'es2017', module: 'nodenext' });
 
 // STEP 1.3 — ES5 and CommonJS: no class, no const; require() and exports instead of import/export.
-// TODO: showEmit('1.3 ES5 + CommonJS', source, { target: 'es5', module: 'commonjs' });
+showEmit('1.3 ES5 + CommonJS', source, { target: 'es5', module: 'commonjs' });
 
 // TRY 1.4 — moduleResolution: NodeNext. Uncomment, then hover the red underline (TS2835).
 // import { showErrors } from './helpers/compiler';
-
-// Keeps lint quiet until you use them. Delete these lines when you are done.
-void showEmit;
-void source;

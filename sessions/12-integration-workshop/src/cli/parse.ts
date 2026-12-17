@@ -1,14 +1,17 @@
 /**
- * Session 12 · Mini challenge, task 1 — argv strings → a typed Invocation
+ * Session 12 · Mini challenge, task 1 — argv strings → a typed Invocation  (trainer's finished version)
  *
  * readArgs (finished) does the Node part: node:util parseArgs with typed options.
  * parseCommandLine turns its strings into one member of the Command union, or a usage error.
- * The help, noun and create branches are finished. You write the list and update cases (TODO 1b, 1c).
  */
 import { parseArgs } from 'node:util';
 
-// TODO 1b/1c: you'll also need validateFilter and validateUpdate from the domain (quick fix: Ctrl+. / Cmd+.).
-import { validateCreate, type Result } from '../domain/index.js';
+import {
+  validateCreate,
+  validateFilter,
+  validateUpdate,
+  type Result,
+} from '../domain/index.js';
 import type { GlobalOptions, Invocation } from './commands.js';
 
 /** Finished. parseArgs infers the type of `values` from the options object: hover it. */
@@ -78,15 +81,38 @@ export function parseCommandLine(
       };
     }
 
-    // TODO 1b — list: like create, but no other fields than the filters: validate them with validateFilter.
-    //           'incident list INC-1001' is a usage error too: unexpected argument "INC-1001".
-    case 'list':
-      return { ok: false, error: 'TODO 1b: incident list is not parsed yet' };
+    // TODO 1b (done) — list: like create, with validateFilter.
+    case 'list': {
+      if (id !== undefined) {
+        return { ok: false, error: `unexpected argument "${id}"` };
+      }
+      const filter = validateFilter(fields);
+      if (!filter.ok) return invalid(filter.error);
+      return {
+        ok: true,
+        value: { command: { kind: 'list', filter: filter.value }, options },
+      };
+    }
 
-    // TODO 1c — update: the id is required. Without one, the error starts with 'update needs an incident id'.
-    //           Then validateUpdate(fields) checks the changes (it also rejects "nothing to change").
-    case 'update':
-      return { ok: false, error: 'TODO 1c: incident update is not parsed yet' };
+    // TODO 1c (done) — update: the id is required; validateUpdate checks the changes.
+    case 'update': {
+      if (id === undefined) {
+        return {
+          ok: false,
+          error:
+            'update needs an incident id, e.g. opsctl incident update INC-1001 --status acknowledged',
+        };
+      }
+      const changes = validateUpdate(fields);
+      if (!changes.ok) return invalid(changes.error);
+      return {
+        ok: true,
+        value: {
+          command: { kind: 'update', id, changes: changes.value },
+          options,
+        },
+      };
+    }
 
     case undefined:
       return { ok: false, error: 'missing action: create, list or update' };

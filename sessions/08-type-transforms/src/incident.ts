@@ -1,8 +1,7 @@
 /**
- * Session 08 · Lab 7 — Incident DTOs derived from one source of truth
+ * Session 08 · Lab 7 — Incident DTOs derived from one source of truth  (trainer's finished version)
  *
  * Tasks 1 and 3 live in this file. Task 2 is in events.ts.
- * Rule for the whole lab: derive every type from Incident. Don't copy property lists by hand.
  */
 
 export type ServiceName = 'checkout-api' | 'inventory-api' | 'payments-api';
@@ -37,58 +36,59 @@ export type ServerManaged = 'id' | 'status' | 'openedAt' | 'updatedAt';
 /** Make only the keys K optional; leave every other property as it is. */
 export type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 
-/**
- * TODO 1a — What a caller sends to open an incident.
- * Everything in Incident except the ServerManaged fields; severity and tags are optional.
- * Hint: Omit the ServerManaged fields, then make 'severity' | 'tags' optional with Optional<…>.
- */
-export type CreateIncident = Partial<Incident>;
+/** 1a — What a caller sends to open an incident. */
+export type CreateIncident = Optional<
+  Omit<Incident, ServerManaged>,
+  'severity' | 'tags'
+>;
 
-/**
- * TODO 1a — What a caller sends to change an incident: any of title, severity, status, assignee.
- * Never the id, the service, the tags or the timestamps. Hint: Partial of a Pick.
- */
-export type UpdateIncident = Partial<Incident>;
+/** 1a — What a caller sends to change an incident. Never the id or the timestamps. */
+export type UpdateIncident = Partial<
+  Pick<Incident, 'title' | 'severity' | 'status' | 'assignee'>
+>;
 
-/** TODO 1a — The short form for lists and notifications: id, service, severity, status. */
-export type IncidentSummary = Incident;
+/** 1a — The short form for lists and notifications. */
+export type IncidentSummary = Pick<
+  Incident,
+  'id' | 'service' | 'severity' | 'status'
+>;
 
-/**
- * TODO 1b — Build a full incident from the caller's input.
- * The system sets id, status 'open', openedAt and updatedAt (both `now`).
- * severity defaults to 'major' and tags to [] when the caller leaves them out.
- */
+/** 1b — Build a full incident: the system sets id, status and timestamps; severity defaults to 'major'. */
 export function createIncident(
   input: CreateIncident,
   id: string,
   now: string,
 ): Incident {
-  void [input, id, now];
-  throw new Error('TODO 1b: createIncident');
+  return {
+    ...input,
+    severity: input.severity ?? 'major',
+    tags: input.tags ?? [],
+    id,
+    status: 'open',
+    openedAt: now,
+    updatedAt: now,
+  };
 }
 
-/**
- * TODO 1c — Return a NEW incident with the patch applied and updatedAt set to `now`.
- * Don't change the incident you were given.
- */
+/** 1c — Return a new incident with the patch applied and updatedAt moved to now. */
 export function applyUpdate(
   incident: Incident,
   patch: UpdateIncident,
   now: string,
 ): Incident {
-  void [patch, now];
-  return incident;
+  return { ...incident, ...patch, updatedAt: now };
 }
 
-/** TODO 1d — Keep only the summary fields (no extra properties in the result). */
+/** 1d — Keep only the summary fields. */
 export function summarize(incident: Incident): IncidentSummary {
-  return incident;
+  const { id, service, severity, status } = incident;
+  return { id, service, severity, status };
 }
 
 // ── Task 3 · Per-service tables ─────────────────────────────────────────────
 
-/** TODO 3a — One number per service: every service, and nothing else. Hint: Record. */
-export type SloTable = { [service: string]: number };
+/** 3a — One number per service: every service, and nothing else. */
+export type SloTable = Record<ServiceName, number>;
 
 export const sloTargetsMs: SloTable = {
   'checkout-api': 300,
@@ -96,8 +96,15 @@ export const sloTargetsMs: SloTable = {
   'payments-api': 250,
 };
 
-/** TODO 3b — How many incidents are not resolved yet, for every service (0 when quiet). */
+/** 3b — How many incidents are not resolved yet, for every service (0 when quiet). */
 export function countOpenByService(incidents: readonly Incident[]): SloTable {
-  void incidents;
-  return {};
+  const counts: SloTable = {
+    'checkout-api': 0,
+    'inventory-api': 0,
+    'payments-api': 0,
+  };
+  for (const incident of incidents) {
+    if (incident.status !== 'resolved') counts[incident.service] += 1;
+  }
+  return counts;
 }

@@ -1,12 +1,9 @@
 /**
- * Session 06 · Mini challenge — typed capacity and SLO calculations
+ * Session 06 · Mini challenge — typed capacity and SLO calculations  (trainer's finished version)
  *
  * Test it:   npm run lab -- 06 test
  * Run it:    npm run lab -- 06 demo
  * Build it:  npx tsc -p sessions/06-foundations-workshop/workspace
- *
- * The types are finished. The four functions are stubs that compile but return the wrong answer.
- * Replace each stub body, guided by its TODO. Use narrowing, not `as` or `!`.
  */
 
 /** Request counts for one service over some window. */
@@ -66,66 +63,74 @@ export interface DiskSample {
 const MINUTES_PER_DAY = 24 * 60;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-// TODO 1 — availability from request counts. Check in this order:
-//   - total or failed is negative  → { kind: 'invalid', reason: 'counts cannot be negative' }
-//   - failed is more than total    → { kind: 'invalid', reason: <say which numbers are wrong> }
-//   - total is 0                   → { kind: 'no-traffic' }
-//   - otherwise                    → { kind: 'measured', percent: (total - failed) / total * 100 }
+// TODO 1 — availability from request counts.
 export function availability(counts: RequestCounts): Availability {
-  void counts;
-  return { kind: 'no-traffic' };
+  const { total, failed } = counts;
+  if (total < 0 || failed < 0) {
+    return { kind: 'invalid', reason: 'counts cannot be negative' };
+  }
+  if (failed > total) {
+    return {
+      kind: 'invalid',
+      reason: `failed (${failed}) is more than total (${total})`,
+    };
+  }
+  if (total === 0) return { kind: 'no-traffic' };
+  return { kind: 'measured', percent: ((total - failed) / total) * 100 };
 }
 
 // TODO 2 — the error budget left in the window.
-//   allowedMinutes   = windowDays * MINUTES_PER_DAY * (100 - objective) / 100   (43.2 for the default)
-//   spentMinutes     = badMinutes
-//   remainingMinutes = allowedMinutes - badMinutes                (can go negative)
-//   remainingPercent = remainingMinutes / allowedMinutes * 100
-//   exhausted        = remainingMinutes <= 0
 export function errorBudget(
   badMinutes: number,
   policy: SloPolicy = DEFAULT_POLICY,
 ): ErrorBudget {
-  void badMinutes;
-  void policy;
-  void MINUTES_PER_DAY;
+  const allowedMinutes =
+    (policy.windowDays * MINUTES_PER_DAY * (100 - policy.objective)) / 100;
+  const remainingMinutes = allowedMinutes - badMinutes;
   return {
-    allowedMinutes: 0,
-    spentMinutes: 0,
-    remainingMinutes: 0,
-    remainingPercent: 0,
-    exhausted: false,
+    allowedMinutes,
+    spentMinutes: badMinutes,
+    remainingMinutes,
+    remainingPercent: (remainingMinutes / allowedMinutes) * 100,
+    exhausted: remainingMinutes <= 0,
   };
 }
 
-// TODO 3 — the burn rate, built on availability(counts).
-//   Switch on the availability result's kind:
-//   - 'no-traffic' and 'invalid' → return that result unchanged (why does that compile?)
-//   - 'measured' → rate = (100 - percent) / (100 - policy.objective)
-//                  alert = 'page' at PAGE_BURN_RATE or more, 'ticket' at TICKET_BURN_RATE or more, else 'none'
-//                  → { kind: 'rate', rate, alert }
+// TODO 3 — the burn rate, built on availability().
 export function burnRate(
   counts: RequestCounts,
   policy: SloPolicy = DEFAULT_POLICY,
 ): BurnRate {
-  void counts;
-  void policy;
-  return { kind: 'no-traffic' };
+  const measured = availability(counts);
+  switch (measured.kind) {
+    case 'no-traffic':
+    case 'invalid':
+      return measured;
+    case 'measured': {
+      const rate = (100 - measured.percent) / (100 - policy.objective);
+      const alert: BurnAlert =
+        rate >= PAGE_BURN_RATE
+          ? 'page'
+          : rate >= TICKET_BURN_RATE
+            ? 'ticket'
+            : 'none';
+      return { kind: 'rate', rate, alert };
+    }
+  }
 }
 
 // TODO 4 — days until the disk is full, or null when we can't tell or it isn't growing.
-//   Use the first and the last sample (samples[0] and samples.at(-1): both may be undefined).
-//   - fewer than two samples               → null
-//   - last.usedGb is already >= sizeGb     → 0
-//   - days between them (Date.parse(…) / MS_PER_DAY) is not more than 0 → null
-//   - gbPerDay = (last.usedGb - first.usedGb) / days; not more than 0   → null
-//   - otherwise                            → (sizeGb - last.usedGb) / gbPerDay
 export function daysUntilFull(
   sizeGb: number,
   samples: readonly DiskSample[],
 ): number | null {
-  void sizeGb;
-  void samples;
-  void MS_PER_DAY;
-  return null;
+  const first = samples[0];
+  const last = samples.at(-1);
+  if (first === undefined || last === undefined || first === last) return null;
+  if (last.usedGb >= sizeGb) return 0;
+  const days = (Date.parse(last.at) - Date.parse(first.at)) / MS_PER_DAY;
+  if (!(days > 0)) return null;
+  const gbPerDay = (last.usedGb - first.usedGb) / days;
+  if (gbPerDay <= 0) return null;
+  return (sizeGb - last.usedGb) / gbPerDay;
 }

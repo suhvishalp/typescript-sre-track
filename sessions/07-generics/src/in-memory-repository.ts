@@ -1,11 +1,10 @@
 /**
- * Session 07 · Lab 6 — An in-memory Repository<T>
- *
- * Tasks 2 and 3: TODO 2a–2d, then TODO 3. The stubs compile but return wrong answers.
+ * Session 07 · Lab 6 — An in-memory Repository<T>  (trainer's finished version)
  */
 import {
   err,
   ok,
+  type Entity,
   type ListQuery,
   type Page,
   type RepoError,
@@ -24,9 +23,8 @@ export function compareValues(a: unknown, b: unknown): number {
   return x < y ? -1 : x > y ? 1 : 0;
 }
 
-// TODO 2a: after TODO 1b, `implements Repository<T>` reports an error here.
-//          Give the class the same constraint as the interface (and import Entity).
-export class InMemoryRepository<T> implements Repository<T> {
+// TODO 2a (done): the class has the same constraint as the interface it implements.
+export class InMemoryRepository<T extends Entity> implements Repository<T> {
   // A JavaScript private field: only code inside this class can reach it.
   readonly #items = new Map<string, T>();
 
@@ -34,36 +32,75 @@ export class InMemoryRepository<T> implements Repository<T> {
     for (const item of initial) this.save(item);
   }
 
-  // TODO 2b: return ok(item) when the id is in #items; otherwise
-  //          err({ kind: 'not-found', id, message: `no item with id '${id}'` }).
+  // TODO 2b (done)
   get(id: string): Result<T, RepoError> {
-    return err({ kind: 'not-found', id, message: 'TODO 2b' });
+    const item = this.#items.get(id);
+    if (item === undefined) {
+      return err({ kind: 'not-found', id, message: `no item with id '${id}'` });
+    }
+    return ok(item);
   }
 
-  // TODO 2c: store the item under its id (replacing any item with the same id), return it.
+  // TODO 2c (done): a Map keeps the original position when a key is set again.
   save(item: T): T {
+    this.#items.set(item.id, item);
     return item;
   }
 
-  // TODO 2d: like get(), but also delete the item when it was found.
+  // TODO 2d (done)
   remove(id: string): Result<T, RepoError> {
-    return err({ kind: 'not-found', id, message: 'TODO 2d' });
+    const found = this.get(id);
+    if (found.ok) this.#items.delete(id);
+    return found;
   }
 
-  // TODO 3: list(query) in four steps (read the README for the exact rules):
-  //   3a  read page (default 1), pageSize (default DEFAULT_PAGE_SIZE), sortBy, order, filter;
-  //       return an 'invalid-query' error for a bad page or pageSize
-  //   3b  start from [...this.#items.values()] and apply the filter
-  //   3c  sort by query.sortBy with compareValues; for 'desc' flip the comparison
-  //   3d  slice out the page and return ok({ items, page, pageSize, total, hasNext })
+  // TODO 3 (done): validate, filter, sort, then cut out one page.
   list(query: ListQuery<T> = {}): Result<Page<T>, RepoError> {
-    void query;
+    const {
+      filter,
+      sortBy,
+      order = 'asc',
+      page = 1,
+      pageSize = DEFAULT_PAGE_SIZE,
+    } = query;
+
+    // 3a: reject a bad query with an error that says what to fix.
+    if (!Number.isInteger(page) || page < 1) {
+      return err({
+        kind: 'invalid-query',
+        message: `page must be a whole number of 1 or more, got ${page}`,
+      });
+    }
+    if (
+      !Number.isInteger(pageSize) ||
+      pageSize < 1 ||
+      pageSize > MAX_PAGE_SIZE
+    ) {
+      return err({
+        kind: 'invalid-query',
+        message: `pageSize must be a whole number from 1 to ${MAX_PAGE_SIZE}, got ${pageSize}`,
+      });
+    }
+
+    // 3b: filter.
+    let items = [...this.#items.values()];
+    if (filter !== undefined) items = items.filter(filter);
+
+    // 3c: sort. Array sort is stable, so ties keep insertion order.
+    // For 'desc', flip the comparison; reversing the array afterwards would flip ties too.
+    if (sortBy !== undefined) {
+      const direction = order === 'desc' ? -1 : 1;
+      items.sort((a, b) => direction * compareValues(a[sortBy], b[sortBy]));
+    }
+
+    // 3d: cut out the page.
+    const start = (page - 1) * pageSize;
     return ok({
-      items: [],
-      page: 1,
-      pageSize: DEFAULT_PAGE_SIZE,
-      total: 0,
-      hasNext: false,
+      items: items.slice(start, start + pageSize),
+      page,
+      pageSize,
+      total: items.length,
+      hasNext: start + pageSize < items.length,
     });
   }
 }

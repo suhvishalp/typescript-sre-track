@@ -1,5 +1,5 @@
 /**
- * Session 10 · Code-along 3 — Typed error results instead of throwing
+ * Session 10 · Code-along 3 — Typed error results instead of throwing  (trainer's finished version)
  *
  * Run it:    npm run lab -- 10 walk 3
  * Check it:  npm run typecheck
@@ -47,60 +47,64 @@ for (const [label, fetcher] of servers) {
 }
 
 // STEP 3.2 — Failures as data: a discriminated union on `kind`, wrapped in Result<T, E> (Session 07).
-// TODO: type FetchFailure =
-//         | { kind: 'network'; message: string }
-//         | { kind: 'http'; status: number }
-//         | { kind: 'parse'; message: string };
-//
-//       type Result<T, E = Error> = { ok: true; value: T } | { ok: false; error: E };
-//
-//       async function getStatus(
-//         fetcher: typeof fetch,
-//         name: ServiceName,
-//       ): Promise<Result<ServiceStatus, FetchFailure>> {
-//         let response: Response;
-//         try {
-//           response = await fetcher(`${baseUrl}/services/${name}/status`);
-//         } catch (error) {
-//           const message = error instanceof Error ? error.message : String(error);
-//           return { ok: false, error: { kind: 'network', message } };
-//         }
-//         if (!response.ok) {
-//           return { ok: false, error: { kind: 'http', status: response.status } };
-//         }
-//         let body: unknown;
-//         try {
-//           body = await response.json();
-//         } catch {
-//           return { ok: false, error: { kind: 'parse', message: 'not JSON' } };
-//         }
-//         if (!isServiceStatus(body)) {
-//           return { ok: false, error: { kind: 'parse', message: 'wrong shape' } };
-//         }
-//         return { ok: true, value: body };
-//       }
+type FetchFailure =
+  | { kind: 'network'; message: string }
+  | { kind: 'http'; status: number }
+  | { kind: 'parse'; message: string };
+
+type Result<T, E = Error> = { ok: true; value: T } | { ok: false; error: E };
+
+async function getStatus(
+  fetcher: typeof fetch,
+  name: ServiceName,
+): Promise<Result<ServiceStatus, FetchFailure>> {
+  let response: Response;
+  try {
+    response = await fetcher(`${baseUrl}/services/${name}/status`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { ok: false, error: { kind: 'network', message } };
+  }
+  if (!response.ok) {
+    return { ok: false, error: { kind: 'http', status: response.status } };
+  }
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    return { ok: false, error: { kind: 'parse', message: 'not JSON' } };
+  }
+  if (!isServiceStatus(body)) {
+    return { ok: false, error: { kind: 'parse', message: 'wrong shape' } };
+  }
+  return { ok: true, value: body };
+}
 
 // STEP 3.3 — The caller narrows: first on `ok`, then on `error.kind`. Each branch sees only its fields.
-// TODO: function describe(failure: FetchFailure): string {
-//         switch (failure.kind) {
-//           case 'network':
-//             return `no response (${failure.message})`;
-//           case 'http':
-//             return `HTTP ${failure.status}`;
-//           case 'parse':
-//             return `bad body (${failure.message})`;
-//           default: {
-//             const unreachable: never = failure;
-//             return unreachable;
-//           }
-//         }
-//       }
-//
-//       for (const [label, fetcher] of servers) {
-//         const result = await getStatus(fetcher, 'checkout-api');
-//         // TRY 3.3a — use the value before checking ok.
-//         // console.log(result.value.state);
-//         console.log('3.3', label.padEnd(8), result.ok ? result.value.state : describe(result.error));
-//       }
+function describe(failure: FetchFailure): string {
+  switch (failure.kind) {
+    case 'network':
+      return `no response (${failure.message})`;
+    case 'http':
+      return `HTTP ${failure.status}`;
+    case 'parse':
+      return `bad body (${failure.message})`;
+    default: {
+      const unreachable: never = failure;
+      return unreachable;
+    }
+  }
+}
+
+for (const [label, fetcher] of servers) {
+  const result = await getStatus(fetcher, 'checkout-api');
+  // TRY 3.3a — use the value before checking ok.
+  // console.log(result.value.state);
+  console.log(
+    '3.3',
+    label.padEnd(8),
+    result.ok ? result.value.state : describe(result.error),
+  );
+}
 
 // TRY 3.3b — add `| { kind: 'timeout'; ms: number }` to FetchFailure. Which line breaks, and why is that good?

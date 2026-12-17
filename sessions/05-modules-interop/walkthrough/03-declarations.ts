@@ -1,5 +1,5 @@
 /**
- * Session 05 · Code-along 3 — Declaration files: types for JavaScript you keep
+ * Session 05 · Code-along 3 — Declaration files: types for JavaScript you keep (trainer's finished version)
  *
  * Run it:    npm run lab -- 05 walk 3
  *            DEPLOY_ENV=production npm run lab -- 05 walk 3
@@ -10,35 +10,27 @@
  * .js files: it only knows what a .d.ts file next to the .js tells it.
  */
 
-// STEP 3.1 — import from a JavaScript file. Type this import and read the error.
-// TODO: import { DEFAULT_BASE_MS, backoffDelays, maskSecret } from './helpers/legacy-ops.js';
+// STEP 3.1 — import from a JavaScript file. Without helpers/legacy-ops.d.ts this is TS7016.
+import {
+  DEFAULT_BASE_MS,
+  backoffDelays,
+  maskSecret,
+} from './helpers/legacy-ops.js';
 
-// STEP 3.2 — create helpers/legacy-ops.d.ts, next to the .js file:
-//   export declare const DEFAULT_BASE_MS: number;
-//   export declare function backoffDelays(attempts: number, baseMs?: number): number[];
-//   export declare function maskSecret(secret: string): string;
-// Then hover over backoffDelays here: the types come from the declaration file.
-// TODO: console.log('3.2 retry delays:', backoffDelays(4).join(', '), 'ms, base', DEFAULT_BASE_MS);
-//       console.log('3.2 routing key:', maskSecret('rk_live_8f3a2c9d'));
+// STEP 3.2 — once the .d.ts exists, hover over backoffDelays: the types come from the declaration file.
+console.log(
+  '3.2 retry delays:',
+  backoffDelays(4).join(', '),
+  'ms, base',
+  DEFAULT_BASE_MS,
+);
+console.log('3.2 routing key:', maskSecret('rk_live_8f3a2c9d'));
 
-// TRY 3.3 — make the declaration lie: in legacy-ops.d.ts change maskSecret's return type to number, and
-//           here add .toFixed(0) after maskSecret('rk_live_8f3a2c9d'). Does the checker complain? Run it.
+// TRY 3.3 — make the declaration lie: see the TRY at the bottom of helpers/legacy-ops.d.ts.
 
-// STEP 3.4 — type the two lines and hover over deployEnv. Then create helpers/env.d.ts:
-//   declare global {
-//     namespace NodeJS {
-//       interface ProcessEnv {
-//         /** Where a deploy goes. Unset means staging. */
-//         DEPLOY_ENV?: 'production' | 'staging';
-//       }
-//     }
-//   }
-//   export {};
-// and hover over deployEnv again.
-// TODO: const deployEnv = process.env.DEPLOY_ENV ?? 'staging';
-//       console.log('3.4 deploying to', deployEnv);
+// STEP 3.4 — helpers/env.d.ts adds DEPLOY_ENV to process.env. Hover over deployEnv.
+const deployEnv = process.env.DEPLOY_ENV ?? 'staging';
+console.log('3.4 deploying to', deployEnv);
 
 // TRY 3.5 — someone types 'prod' instead of 'production'. Uncomment: what does the checker say?
 // if (process.env.DEPLOY_ENV === 'prod') console.log('careful: production');
-
-export {};

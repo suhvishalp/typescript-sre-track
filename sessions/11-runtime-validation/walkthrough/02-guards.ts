@@ -1,5 +1,5 @@
 /**
- * Session 11 · Code-along 2 — Validating by hand: unknown in, Result out
+ * Session 11 · Code-along 2 — Validating by hand: unknown in, Result out  (trainer's finished version)
  *
  * Run it:    npm run lab -- 11 walk 2
  * Check it:  npm run typecheck
@@ -24,8 +24,7 @@ const SERVICES: readonly ServiceName[] = [
   'payments-api',
 ];
 
-// STEP 2.1 — small type predicates (Session 04). Each one checks a value at runtime and teaches the checker.
-// These are written for you: read them with the trainer.
+// STEP 2.1 — small type predicates. Each one checks a value at runtime and teaches the checker.
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -45,33 +44,49 @@ function isStringArray(value: unknown): value is string[] {
 }
 
 // STEP 2.2 — check one field: return the narrowed value, or record an error with its path.
-// TODO: function check<T>(
-//         value: unknown,
-//         path: string,
-//         guard: (value: unknown) => value is T,
-//         expected: string,
-//         errors: string[],
-//       ): T | undefined {
-//         if (guard(value)) return value;
-//         errors.push(`${path}: expected ${expected}`);
-//         return undefined;
-//       }
+function check<T>(
+  value: unknown,
+  path: string,
+  guard: (value: unknown) => value is T,
+  expected: string,
+  errors: string[],
+): T | undefined {
+  if (guard(value)) return value;
+  errors.push(`${path}: expected ${expected}`);
+  return undefined;
+}
 
 // STEP 2.3 — the parser: unknown in, Result out. It collects every error instead of stopping at the first.
 function parseProbeConfig(input: unknown): Result<ProbeConfig, string[]> {
-  // TODO: if (!isRecord(input)) {
-  //         return { ok: false, error: ['(root): expected an object'] };
-  //       }
-  //       const errors: string[] = [];
-  //       const service = check(input.service, 'service', isServiceName, `one of ${SERVICES.join(' | ')}`, errors);
-  //       const sloMs = check(input.sloMs, 'sloMs', isPositiveInteger, 'a positive integer', errors);
-  //       const endpoints = check(input.endpoints, 'endpoints', isStringArray, 'an array of strings', errors);
-  //       if (service === undefined || sloMs === undefined || endpoints === undefined) {
-  //         return { ok: false, error: errors };
-  //       }
-  //       return { ok: true, value: { service, sloMs, endpoints } };
-  void input;
-  return { ok: false, error: ['not checked yet'] };
+  if (!isRecord(input)) {
+    return { ok: false, error: ['(root): expected an object'] };
+  }
+  const errors: string[] = [];
+  const service = check(
+    input.service,
+    'service',
+    isServiceName,
+    `one of ${SERVICES.join(' | ')}`,
+    errors,
+  );
+  const sloMs = check(
+    input.sloMs,
+    'sloMs',
+    isPositiveInteger,
+    'a positive integer',
+    errors,
+  );
+  const endpoints = check(
+    input.endpoints,
+    'endpoints',
+    isStringArray,
+    'an array of strings',
+    errors,
+  );
+  if (service === undefined || sloMs === undefined || endpoints === undefined) {
+    return { ok: false, error: errors };
+  }
+  return { ok: true, value: { service, sloMs, endpoints } };
 }
 
 // STEP 2.4 — use it. The caller must look at `ok` before it can touch `value`.
@@ -94,6 +109,3 @@ for (const text of inputs) {
 // TRY 2.5 — uncomment: error TS2339, 'value' does not exist until you have checked `ok`.
 // const unchecked = parseProbeConfig({});
 // console.log(unchecked.value);
-
-// Delete this line once parseProbeConfig uses the predicates.
-void [isRecord, isServiceName, isPositiveInteger, isStringArray];

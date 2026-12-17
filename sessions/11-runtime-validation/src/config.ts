@@ -1,5 +1,5 @@
 /**
- * Session 11 · Lab 10 — Validate the on-call config file by hand
+ * Session 11 · Lab 10 — Validate the on-call config file by hand  (trainer's finished version)
  *
  * No schema library here: type predicates, `unknown`, and a Result that lists every problem with its path.
  */
@@ -28,25 +28,70 @@ export function parseOnCallConfig(
   }
   const errors: string[] = [];
 
-  // Done for you: the pattern to copy.
   const team = input.team;
   if (typeof team !== 'string' || team.trim() === '') {
     errors.push('team: expected a non-empty string');
   }
 
-  // TODO 3a: escalationMinutes must be a positive whole number.
-  //          Otherwise push 'escalationMinutes: expected a positive integer'.
+  const minutes = input.escalationMinutes;
+  if (
+    typeof minutes !== 'number' ||
+    !Number.isInteger(minutes) ||
+    minutes <= 0
+  ) {
+    errors.push('escalationMinutes: expected a positive integer');
+  }
 
-  // TODO 3b: services must be a non-empty array ('services: expected a non-empty array').
-  //          Check every item with isServiceName; for each bad item push
-  //          `services[${index}]: expected one of ${SERVICES.join(' | ')}`.
-  //          Careful: Array.isArray gives you any[]. Annotate the item as unknown.
+  const services: ServiceName[] = [];
+  const list = input.services;
+  if (!Array.isArray(list) || list.length === 0) {
+    errors.push('services: expected a non-empty array');
+  } else {
+    list.forEach((item: unknown, index) => {
+      if (isServiceName(item)) services.push(item);
+      else {
+        errors.push(
+          `services[${index}]: expected one of ${SERVICES.join(' | ')}`,
+        );
+      }
+    });
+  }
 
-  // TODO 3c: return the error list if there is any problem. Otherwise build the config from the
-  //          checked values. (Does errors.length > 0 narrow `team`? Try it and see.)
-  if (typeof team !== 'string' || errors.length > 0) {
+  if (
+    errors.length > 0 ||
+    typeof team !== 'string' ||
+    typeof minutes !== 'number'
+  ) {
     return { ok: false, error: errors };
   }
-  void isServiceName;
-  return { ok: true, value: { team, escalationMinutes: 0, services: [] } };
+  return { ok: true, value: { team, escalationMinutes: minutes, services } };
+}
+
+// EXTRA — at the edge of the program, turn a failed Result into one error, keeping the original as `cause`.
+export class ConfigError extends Error {
+  readonly issues: readonly string[];
+
+  constructor(
+    message: string,
+    issues: readonly string[],
+    options?: ErrorOptions,
+  ) {
+    super(message, options);
+    this.name = 'ConfigError';
+    this.issues = issues;
+  }
+}
+
+export function loadOnCallConfig(text: string, source: string): OnCallConfig {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (error) {
+    throw new ConfigError(`${source}: not valid JSON`, [], { cause: error });
+  }
+  const result = parseOnCallConfig(raw);
+  if (!result.ok) {
+    throw new ConfigError(`${source}: invalid on-call config`, result.error);
+  }
+  return result.value;
 }

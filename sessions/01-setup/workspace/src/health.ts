@@ -1,6 +1,5 @@
 // A small health report for the fleet. Build it with tsc, then run the emitted JavaScript.
-// It runs with tsx, but it does not compile yet. The lab README walks you through why.
-import { type HealthCheck, formatRow, verdict } from './slo';
+import { type HealthCheck, formatRow, verdict } from './slo.js';
 
 const checks: HealthCheck[] = [
   { service: 'checkout-api', status: 200, latencyMs: 123 },
@@ -9,7 +8,7 @@ const checks: HealthCheck[] = [
 ];
 
 // The latency SLO comes from the environment, with 300 ms as the default.
-const sloMs = process.env.SLO_MS ?? 300;
+const sloMs = Number(process.env.SLO_MS ?? '300');
 
 console.log(`health report (SLO ${sloMs} ms)`);
 let healthy = 0;

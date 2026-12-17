@@ -1,47 +1,33 @@
 /**
- * Session 09 · Code-along 1 — Access modifiers, readonly, and private vs #private
+ * Session 09 · Code-along 1 — Access modifiers, readonly, and private vs #private  (trainer's finished version)
  *
  * Run it:    npm run lab -- 09 walk 1
  * Check it:  npm run typecheck
  * Emit it:   npx tsc sessions/09-classes-architecture/walkthrough/01-access-modifiers.ts --outDir dist/emit --module nodenext --target es2022
- *
- * The class below works, but every member is public: any code anywhere can change anything.
  */
 
 type ServiceName = 'checkout-api' | 'inventory-api' | 'payments-api';
 
+// STEP 1.1 — modifiers say who may touch each member.
+// STEP 1.4 — parameter properties: `readonly service: ServiceName` in the constructor
+//            declares the field AND assigns it. One line instead of three.
 class ErrorBudget {
-  // STEP 1.1 — add modifiers: service and sloTarget become `readonly`; failed and total become `private`.
-  // TODO: readonly service: ServiceName;
-  //       readonly sloTarget: number;
-  //       private failed = 0;
-  //       private total = 0;
-  service: ServiceName;
-  sloTarget: number;
-  failed = 0;
-  total = 0;
-  // STEP 1.3 — change `private total` to `#total` (JavaScript's own private field),
-  //            and change both uses of `this.total` below to `this.#total`.
+  private failed = 0; // TypeScript private: checked by tsc, a normal property at runtime
+  #total = 0; // JavaScript #private: enforced by the runtime itself
 
-  // STEP 1.4 — parameter properties: delete the service and sloTarget field lines above, and
-  //            replace this constructor with one that declares and assigns them in one go:
-  // TODO: constructor(
-  //         readonly service: ServiceName,
-  //         readonly sloTarget: number,
-  //       ) {}
-  constructor(service: ServiceName, sloTarget: number) {
-    this.service = service;
-    this.sloTarget = sloTarget;
-  }
+  constructor(
+    readonly service: ServiceName,
+    readonly sloTarget: number,
+  ) {}
 
   record(ok: boolean): void {
-    this.total += 1;
+    this.#total += 1;
     if (!ok) this.failed += 1;
   }
 
   /** Share of the error budget still left, from 1 (untouched) down to 0 (spent) or below. */
   remaining(): number {
-    const allowedFailures = this.total * (1 - this.sloTarget);
+    const allowedFailures = this.#total * (1 - this.sloTarget);
     return allowedFailures === 0 ? 1 : 1 - this.failed / allowedFailures;
   }
 }
@@ -60,10 +46,10 @@ console.log(
 // budget.failed = 0;
 // TRY 1.2b — readonly:
 // budget.service = 'payments-api';
-// TRY 1.2c — JavaScript #private (after step 1.3; checker only: the file will not even run with this line in it):
+// TRY 1.2c — JavaScript #private (checker only: the file will not even run with this line in it):
 // console.log(budget.#total);
 
-// STEP 1.3 — what is left at runtime? Run before and after you change `total` to `#total`.
+// STEP 1.3 — what is left at runtime?
 console.log('1.3 keys:', Object.keys(budget));
 console.log('1.3 JSON:', JSON.stringify(budget));
 console.log('1.3 bracket access is allowed:', budget['failed']);

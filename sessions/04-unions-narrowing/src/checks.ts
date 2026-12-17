@@ -1,21 +1,11 @@
 import type { HealthCheck } from './types.js';
 
-// TODO 1 — CheckResult is a "bag of optionals": every field is optional and `kind` can be any string,
-// so nothing stops { kind: 'down', latencyMs: 87 }. Replace it with a discriminated union of four
-// variants, each with a literal `kind`, a `service`, and only the fields it needs:
-//   ok      → latencyMs
-//   slow    → latencyMs, sloMs
-//   down    → status
-//   timeout → afterMs
-// (Code-along 2, step 2.1 has the same shape without `service`.)
-export type CheckResult = {
-  kind: string;
-  service: string;
-  latencyMs?: number;
-  sloMs?: number;
-  status?: number;
-  afterMs?: number;
-};
+// TODO 1 (done) — one variant per outcome, each with a literal `kind` and only the fields it needs.
+export type CheckResult =
+  | { kind: 'ok'; service: string; latencyMs: number }
+  | { kind: 'slow'; service: string; latencyMs: number; sloMs: number }
+  | { kind: 'down'; service: string; status: number }
+  | { kind: 'timeout'; service: string; afterMs: number };
 
 /** What on-call should do about a check result. Finished: use it as a model. */
 export type AlertAction =
@@ -23,47 +13,70 @@ export type AlertAction =
   | { action: 'ticket'; severity: 'major' | 'minor'; summary: string }
   | { action: 'none' };
 
-// TODO 2 — assertNever should accept only `never`, so that a forgotten case is a compile error.
-// Fix the parameter type.
-export function assertNever(value: unknown): never {
+// TODO 2 (done) — accepts only `never`, so a forgotten case is a compile error.
+export function assertNever(value: never): never {
   throw new Error(`unexpected value: ${JSON.stringify(value)}`);
 }
 
-// TODO 3 — turn a raw probe into a CheckResult, checking in this order:
-//   status 0           → timeout, afterMs = latencyMs   (status 0 means no response at all)
-//   status 500 or more → down, with the status
-//   latencyMs > sloMs  → slow, with latencyMs and sloMs (exactly at the SLO is still ok)
-//   otherwise          → ok, with latencyMs
+// TODO 3 (done) — turn a raw probe into a CheckResult.
 export function classify(check: HealthCheck, sloMs: number): CheckResult {
-  void sloMs; // delete this line when you use sloMs
-  return { kind: 'ok', service: check.service, latencyMs: check.latencyMs };
+  const { service, status, latencyMs } = check;
+  if (status === 0) return { kind: 'timeout', service, afterMs: latencyMs };
+  if (status >= 500) return { kind: 'down', service, status };
+  if (latencyMs > sloMs) return { kind: 'slow', service, latencyMs, sloMs };
+  return { kind: 'ok', service, latencyMs };
 }
 
-// TODO 4 — decide the alert with a switch on result.kind, ending in `default: return assertNever(result);`
-//   down    → page,   critical, '<service> is down (HTTP <status>)'
-//   timeout → page,   critical, '<service> timed out after <afterMs> ms'
-//   slow    → ticket, 'major' if latencyMs > 2 × sloMs, otherwise 'minor',
-//             '<service> is slow: <latencyMs> ms (SLO <sloMs> ms)'
-//   ok      → none
+// TODO 4 (done) — decide the alert. The switch must be exhaustive.
 export function route(result: CheckResult): AlertAction {
-  void result; // delete this line when you use result
-  return { action: 'none' };
+  switch (result.kind) {
+    case 'down':
+      return {
+        action: 'page',
+        severity: 'critical',
+        summary: `${result.service} is down (HTTP ${result.status})`,
+      };
+    case 'timeout':
+      return {
+        action: 'page',
+        severity: 'critical',
+        summary: `${result.service} timed out after ${result.afterMs} ms`,
+      };
+    case 'slow':
+      return {
+        action: 'ticket',
+        severity: result.latencyMs > 2 * result.sloMs ? 'major' : 'minor',
+        summary: `${result.service} is slow: ${result.latencyMs} ms (SLO ${result.sloMs} ms)`,
+      };
+    case 'ok':
+      return { action: 'none' };
+    default:
+      return assertNever(result);
+  }
 }
 
-// TODO 7 — a type predicate for data that arrives as unknown (code-along 3, step 3.1).
-// true only for a non-null object with service: string, status: number and latencyMs: number.
+// TODO 7 (done) — a type predicate for data that arrives as unknown.
 export function isHealthCheck(value: unknown): value is HealthCheck {
-  return typeof value === 'object';
+  if (typeof value !== 'object' || value === null) return false;
+  return (
+    'service' in value &&
+    typeof value.service === 'string' &&
+    'status' in value &&
+    typeof value.status === 'number' &&
+    'latencyMs' in value &&
+    typeof value.latencyMs === 'number'
+  );
 }
 
-// TODO 8 — parse a JSON array, keep the entries that pass isHealthCheck, and count the rest.
-//   - store JSON.parse's result in a variable of type unknown
-//   - not an array → throw new Error('expected a JSON array of health checks')
-//   - use data.filter(isHealthCheck): the result is already typed HealthCheck[]
+// TODO 8 (done) — parse a JSON array, keep the valid health checks, count the rest.
 export function readChecks(json: string): {
   checks: HealthCheck[];
   rejected: number;
 } {
-  void json; // delete this line when you use json
-  return { checks: [], rejected: 0 };
+  const data: unknown = JSON.parse(json);
+  if (!Array.isArray(data)) {
+    throw new Error('expected a JSON array of health checks');
+  }
+  const checks = data.filter(isHealthCheck);
+  return { checks, rejected: data.length - checks.length };
 }

@@ -14,8 +14,9 @@ export interface LogEntry {
 const LINE = /^(\S+) (\S+) ([A-Z]+) (\/\S*) (\d{3}) (\d+)ms (\S+)$/;
 
 /** Parse one access-log line. Returns null when the line doesn't match the format. */
-export function parseLine(line): LogEntry | null {
+export function parseLine(line: string): LogEntry | null {
   const match = line.trim().match(LINE);
+  if (match === null) return null;
   const [, timestamp, service, method, path, status, latency, requestId] =
     match;
   return {
