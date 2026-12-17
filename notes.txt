@@ -124,3 +124,152 @@ TypeScript
 
         }
 
+
+         type LineItem = {sku: string, unitPrice: number, qty: number}
+
+         let lineItemArray: LineItem[] = [
+
+            {sku: "CANDLE01", unitPrice: 10.00, qty: 1},
+            {sku: "CANDLE02", unitPrice: 100.00, qty: 4},
+            {sku: "CANDLE03", unitPrice: 20.00, qty: 1}
+         ]
+
+    NodeJS built modules
+    -----------------------
+        node:fs         - read, write and manage files, and directories 
+        node:path 
+        node:os         - retrieve os information
+        note:http       - create http servers 
+        node:https 
+        node:url
+        node:net 
+
+
+
+    Utility types in typeScript 
+    -----------------------------
+        1. Record<K,V> 
+            - creates an object with a key of type K and value of type V
+
+            type LineItem = {sku: string, unitPrice: number, qty: number}
+
+            let line: Record<string, LineItem>; 
+
+            type Role = "Admin" | "Editor" | "Viewer" 
+            type Permissions = {canRead: boolean, canWrite: boolean }
+
+            let rolePermission: Record<Role, Permissions> = {
+                Admin: {canRead: true, canWrite: true},
+                Editor: {canRead: true, canWrite: true},
+                Viewer: {canRead: true, canWrite: false}
+            }
+
+        2. Omit 
+
+        3. Partial 
+
+        4. ReadOnly 
+
+        5. Pick 
+
+
+        function process(input: any){
+            console.log(input.toUpperCase())
+        }
+
+        function process(input: unknown){
+            if(typeof input === 'string)
+                console.log(input.toUpperCase())
+        }
+
+        process(100);
+
+    type Coordinate = [number, number];
+
+    let mycoods: Coordinate = [32.23, 56.33]
+
+    type EmployeeRecord = [number, string, boolean]
+
+    let empRec: EmployeeRecord = [101, "Anil", true] 
+
+    type Calculator = (a: number, b: number) => number; 
+
+
+    function arithAdd(x: number, x: number): number {
+        return a + b;
+    }
+
+    const arithAdd: Calculator = (x: number, x: number): number => {
+        return a + b;
+    }
+
+//generic type 
+    type ApiResponse<T> = {
+        data: T;
+        success: boolean;
+    }
+
+    const response: ApiResponse<Employee> =  {
+        data: {id:1, name: "xx", salary: 1000.00},
+        success: true
+    }
+   
+
+    - string, number, boolean 
+    - any, unknown, never 
+    - arrays 
+    - objects 
+    - tuple types
+    - function types
+    - generic types 
+    - union types, intersection types 
+    - custom types 
+        a. create a custom type using 'type' keyword 
+                - to define tuple, function types, union, intersection types etc. 
+
+        b. create a custom using 'interface'
+            - to define shape of object 
+
+
+ Process :
+ -------------------
+    - every program that runs i.e. bash, node demo.ts, notepad, vscode, is actually a Process 
+    - the OS gives every process same things as below 
+    - when a js / ts program runs inside node runtime,   
+        - a list of arguments               process.argv
+        - an environment                    process.env
+        - standard input                    process.stdin 
+        - standard output                   process.stdout
+                                            process.stderr
+        - exit code (0 - 255)               process.exitCode    | process.exit(2)
+            0 = success 
+            1 = general failure 
+            2 = usage failure, bad input 
+            ..
+            ..
+
+            ..
+        - signals from outside              process.on('')
+
+    - parseArgs
+        - node:util module provides this function 
+
+
+    node:path module 
+    ---------------------------
+        - build and takes the path of a file / directory for the current OS 
+
+            path = "c:\folder\somefile.txt"                 - windows 
+            path = /Users/vishalshah/folder/somefile.txt    - macos
+
+    node:fs/promise
+    ----------------
+        - contains file functions that returns promise 
+        - async funcitons 
+
+    node:child_process modules 
+    ----------------------------
+        - useful functions to execute the process 
+        - execFile(program, args, options)
+        
+       
