@@ -280,5 +280,27 @@ TypeScript
         - useful functions to execute the process 
         - execFile(program, args, options)
         
+    Javascript two module systems 
+        1. commonJS (CJS)
+        2. ES Modules 
        
        
+    Modules 
+    ----------------
+        default import/export
+            - you can export only item (function / constant / class / type etc. ) from the file  
+        named import/export 
+
+
+
+xyz.d.ts 
+---------------
+    - a file ending with .d.ts is called "typescript declaration file"
+    - used to delcare the types, functions, classes etc. of a module without providing actual information 
+
+
+    export declare function fetchTotalPages(totalItems: number, pageSize:number): number;
+
+    let count: number;          //declaration 
+
+    count = 10;
