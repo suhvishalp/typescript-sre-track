@@ -230,6 +230,14 @@ TypeScript
         b. create a custom using 'interface'
             - to define shape of object 
 
+        c. create a class 
+            - to define shape of object, additionally you can write getter/setters, constructions, and additional instance methods 
+
+            class Product {
+                
+            }            
+
+
 
  Process :
  -------------------
@@ -272,4 +280,5 @@ TypeScript
         - useful functions to execute the process 
         - execFile(program, args, options)
         
+       
        
