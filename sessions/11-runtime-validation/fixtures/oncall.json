@@ -1,0 +1,5 @@
+{
+  "team": "payments-core",
+  "escalationMinutes": 15,
+  "services": ["checkout-api", "payments-api"]
+}

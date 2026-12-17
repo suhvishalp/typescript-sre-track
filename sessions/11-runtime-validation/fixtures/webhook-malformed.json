@@ -1,0 +1,29 @@
+{
+  "version": 4,
+  "status": "firing",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": { "service": "checkout-api", "severity": "critical" },
+      "startsAt": "2026-12-17T13:02:00.000Z"
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "DiskFull",
+        "service": "search-api",
+        "severity": "warning"
+      },
+      "startsAt": "2026-12-17T13:03:00.000Z"
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "LatencyP95High",
+        "service": "payments-api",
+        "severity": "page"
+      },
+      "startsAt": "yesterday"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  // Lab 2 · compiler settings for the access-log parser.
+  // TODO 1: two of these settings are wrong, and one is missing. tsc tells you which.
+  // TODO 3: switch strict mode on.
+  "compilerOptions": {
+    // Which JavaScript version to emit, and which built-in APIs the checker assumes exist.
+    "target": "es5",
+    // How import/export is written in the output. NodeNext follows Node.js's own rules.
+    "module": "nodenext",
+    // How tsc finds the file behind an import.
+    "moduleResolution": "node10",
+    // Where sources start and where output goes.
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "types": ["node"],
+    // Strict checks: OFF for now.
+    "strict": false
+  },
+  "include": ["src"]
+}

@@ -16,9 +16,9 @@ Allow about 20 minutes, preferably the day before class. Use a computer where yo
 
    - `tsc` prints a version number.
    - The typecheck prints nothing, which means it passed.
-   - `walk` lists the Module 01 code-along steps.
-   - The Module 01 test runs and **fails**. That's expected: the lab starts unfinished and turns green when you complete it in class.
+   - `walk` lists the Session 01 code-along steps.
+   - The Session 01 test runs and **fails** (`9 failed`). That's expected: the lab starts unfinished and turns green when you complete it in class.
 
-4. If your machine allows local network servers, run `npm run mock`. Open `http://127.0.0.1:4020/services` in a browser and check that you see JSON listing the three services. Then press Ctrl+C in the terminal to stop the server. If you can't bind a local port, tell your trainer; every lab also works without the server.
+4. Open the repo folder in VS Code (**File → Open Folder…**). Open `sessions/01-setup/walkthrough/04-intellisense.ts` and hover over the word `fleet`. A popup describing its type means the editor's TypeScript support is working.
 
 If something fails, send your trainer your operating system, the output of `node --version` and `npm --version`, and the first error message. On a managed network, check registry access with your IT contact. If PowerShell blocks `npm`, use Command Prompt or run `npm.cmd` instead.

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "INC-1001",
+    "service": "checkout-api",
+    "title": "Checkout 5xx above SLO",
+    "severity": "critical",
+    "status": "acknowledged",
+    "openedAt": "2026-12-16T09:00:00.000Z",
+    "updatedAt": "2026-12-16T09:04:00.000Z",
+    "assignee": "dana",
+    "tags": ["deploy-2026-12-16"]
+  },
+  {
+    "id": "INC-1002",
+    "service": "payments-api",
+    "title": "p95 latency 450 ms",
+    "severity": "major",
+    "status": "open",
+    "openedAt": "2026-12-16T10:15:00.000Z",
+    "updatedAt": "2026-12-16T10:15:00.000Z",
+    "tags": []
+  },
+  {
+    "id": "INC-1003",
+    "service": "inventory-api",
+    "title": "Stock sync lagging 10 min",
+    "severity": "minor",
+    "status": "resolved",
+    "openedAt": "2026-12-15T14:00:00.000Z",
+    "updatedAt": "2026-12-15T16:30:00.000Z",
+    "assignee": "sam",
+    "tags": []
+  },
+  {
+    "id": "INC-1004",
+    "service": "payments-api",
+    "title": "Card provider timeouts",
+    "severity": "critical",
+    "status": "open",
+    "openedAt": "2026-12-17T08:40:00.000Z",
+    "updatedAt": "2026-12-17T08:40:00.000Z",
+    "tags": ["provider"]
+  }
+]

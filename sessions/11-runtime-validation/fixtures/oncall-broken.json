@@ -1,0 +1,5 @@
+{
+  "team": "",
+  "escalationMinutes": "15",
+  "services": ["checkout-api", "search-api", 42]
+}

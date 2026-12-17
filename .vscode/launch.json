@@ -1,0 +1,40 @@
+// VS Code debug configurations for this course (introduced in Session 12 · diagnostics and debugging).
+// Open Run and Debug (Ctrl+Shift+D, Cmd+Shift+D on Mac), pick a configuration at the top, press F5.
+// Both run TypeScript through tsx, which produces source maps, so breakpoints set in .ts files work.
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Debug whichever .ts file is open in the editor, e.g. a walkthrough step.
+      "name": "Debug current TS file (tsx)",
+      "type": "node",
+      "request": "launch",
+      "program": "${file}",
+      "runtimeArgs": ["--import", "tsx"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    },
+    {
+      // Debug the Session 12 opsctl CLI. Change "args" to debug another command.
+      // It reads the sample store in fixtures/ (list doesn't write) with a fixed clock.
+      "name": "Debug opsctl (tsx)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/sessions/12-integration-workshop/src/opsctl.ts",
+      "args": [
+        "incident",
+        "list",
+        "--status",
+        "open",
+        "--store",
+        "${workspaceFolder}/sessions/12-integration-workshop/fixtures/incidents.json"
+      ],
+      "env": { "OPSCTL_NOW": "2026-12-17T15:00:00.000Z" },
+      "runtimeArgs": ["--import", "tsx"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    }
+  ]
+}

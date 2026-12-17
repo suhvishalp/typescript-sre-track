@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const usage = [
-  'Usage: npm run lab -- <01–08> <demo|test|walk> [arguments]',
+  'Usage: npm run lab -- <01–12> <demo|test|walk> [arguments]',
   '',
   '  npm run lab -- 01 demo      run the session demo (src/demo.ts)',
   '  npm run lab -- 01 test      run the session acceptance checks',

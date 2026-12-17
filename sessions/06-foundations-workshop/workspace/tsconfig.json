@@ -1,0 +1,15 @@
+{
+  // Build config for the Session 06 mini challenge ("submit a working build").
+  // Same settings as the repo's tsconfig.json, but it emits: src/*.ts → workspace/dist/*.js
+  //   npx tsc -p sessions/06-foundations-workshop/workspace
+  //   node sessions/06-foundations-workshop/workspace/dist/demo.js
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "noEmitOnError": true,
+    "rootDir": "../src",
+    "outDir": "./dist"
+  },
+  "include": ["../src/**/*.ts"],
+  "exclude": []
+}

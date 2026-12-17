@@ -1,6 +1,6 @@
 import tseslint from 'typescript-eslint';
 
 export default [
-  { ignores: ['dist/**'] },
+  { ignores: ['dist/**', '**/dist/**'] },
   ...tseslint.configs.recommended,
 ];

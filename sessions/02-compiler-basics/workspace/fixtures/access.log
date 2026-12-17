@@ -1,0 +1,15 @@
+2026-12-16T09:00:01.120Z checkout-api GET /cart 200 123ms req-7f3a
+2026-12-16T09:00:01.410Z inventory-api GET /stock/BOOK 200 48ms req-7f3b
+2026-12-16T09:00:02.003Z payments-api POST /charges 201 287ms req-7f3c
+2026-12-16T09:00:02.950Z checkout-api POST /checkout 502 1840ms req-7f3d
+2026-12-16T09:00:03.007Z checkout-api GET /healthz 200 0ms req-7f3e
+2026-12-16T09:00:03.600Z inventory-api GET /stock/GHOST 404 12ms req-7f3f
+
+
+
+WARN connection pool exhausted, retrying
+2026-12-16T09:00:04.210Z payments-api POST /charges 503 2003ms req-7f40
+2026-12-16T09:00:04.880Z checkout-api GET /cart 304 9ms req-7f41
+2026-12-16T09:00:05.115Z inventory-api GET /stock/PEN 200 51ms req-7f42
+2026-12-16T09:00:05.730Z payments-api GET /charges/ch_1 200 abcms req-7f43
+2026-12-16T09:00:06.020Z checkout-api GET /cart 429 3ms req-7f44

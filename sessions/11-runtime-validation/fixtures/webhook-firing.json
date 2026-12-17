@@ -1,0 +1,45 @@
+{
+  "version": "4",
+  "receiver": "opsctl",
+  "groupKey": "{}:{alertname=\"HighErrorRate\"}",
+  "status": "firing",
+  "externalURL": "http://alertmanager.internal:9093",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "HighErrorRate",
+        "service": "checkout-api",
+        "severity": "critical",
+        "instance": "checkout-api-7d9f"
+      },
+      "annotations": {
+        "summary": "5xx rate above 2% for 5 minutes",
+        "runbook": "https://runbooks.internal/checkout/5xx"
+      },
+      "startsAt": "2026-12-17T13:02:00.000Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "fingerprint": "a1b2c3d4"
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "LatencyP95High",
+        "service": "payments-api",
+        "severity": "warning"
+      },
+      "startsAt": "2026-12-17T13:04:30.000Z"
+    },
+    {
+      "status": "resolved",
+      "labels": {
+        "alertname": "PodRestarting",
+        "service": "inventory-api",
+        "severity": "warning"
+      },
+      "annotations": { "summary": "pod restarted 3 times in 10 minutes" },
+      "startsAt": "2026-12-17T12:40:00.000Z",
+      "endsAt": "2026-12-17T12:58:00.000Z"
+    }
+  ]
+}

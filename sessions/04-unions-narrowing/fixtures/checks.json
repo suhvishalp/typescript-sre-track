@@ -1,0 +1,9 @@
+[
+  { "service": "checkout-api", "status": 200, "latencyMs": 123 },
+  { "service": "inventory-api", "status": 200, "latencyMs": 412 },
+  { "service": "inventory-api", "status": 200, "latencyMs": 730 },
+  { "service": "payments-api", "status": 503, "latencyMs": 87 },
+  { "service": "payments-api", "status": 0, "latencyMs": 5000 },
+  { "service": "checkout-api", "status": "200", "latencyMs": 140 },
+  null
+]

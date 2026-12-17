@@ -8,6 +8,7 @@
     "sourceMap": true
   },
   "include": [
-    "sessions/**/src/**/*.ts"
+    "sessions/**/src/**/*.ts",
+    "sessions/**/walkthrough/**/*.ts"
   ]
 }
