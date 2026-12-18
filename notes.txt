@@ -304,3 +304,23 @@ xyz.d.ts
     let count: number;          //declaration 
 
     count = 10;
+
+
+
+    Synchronous operations 
+        console.log('task 1')   //10s
+        consoel.log('task 2')
+
+    async operation 
+
+
+    Promise Object 
+    ----------------
+        - an object that represetnst an async task 
+        - promise object has 3 states 
+            - pending state : operation is in progress 
+            - fullfilled state : operation completed successfully 
+            - rejected state: operation failed with error 
+            
+
+ Promise promise =  fetch('https://dummyjson.com/products')

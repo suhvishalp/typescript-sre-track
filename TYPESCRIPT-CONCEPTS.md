@@ -1,3 +1,5 @@
+#Typescript Revision
+
 # TypeScript concepts: the course in one page
 
 A summary of every TypeScript concept in the 12 sessions, in the order they build on each other. Each concept has a short explanation and a small example. The examples use the course's SRE domain (services, latency, incidents) and all of them compile under the repo's `tsconfig.json`.
